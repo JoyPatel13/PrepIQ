@@ -7,8 +7,20 @@ const flash = require('connect-flash')
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
-    // origin: 'http://localhost:5173',
+    origin: (origin, callback) => {
+        const allowedOrigins = [
+            process.env.CLIENT_URL,
+            'http://localhost:5173',
+            'http://127.0.0.1:5173'
+        ].filter(Boolean);
+
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+            return;
+        }
+
+        callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -25,5 +37,13 @@ const interviewRouter = require('./routes/interview.routes')
 app.use("/api/auth", authRouter);
 app.use('/api/interview' , interviewRouter)
 
+app.get("/", (req, res) => {
+  const host = req.hostname;
+  const clientUrl = host === 'localhost' || host === '127.0.0.1'
+    ? 'http://localhost:5173'
+    : (process.env.CLIENT_URL || 'http://localhost:5173');
+
+  res.redirect(clientUrl);
+});
 
 module.exports = app;

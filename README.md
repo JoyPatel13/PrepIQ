@@ -110,7 +110,7 @@ PrepIQ uses **Google Gemini 2.5 Flash** via the `@google/genai` SDK with structu
 cd backend
 npm install
 ```
-
+ 
 Create a `.env` file:
 ```env
 MONGO_URI=your_mongodb_atlas_uri
